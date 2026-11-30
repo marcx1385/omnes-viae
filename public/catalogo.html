@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo — Omnes Viae</title>
   <link href="https://fonts.cdnfonts.com/css/ballet" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/estilo.css" />
   <link rel="stylesheet" href="css/paginas.css" />
 </head>
-<body>
+<body class="pagina-catalogo">
   <header class="cabecalho-pagina">
     <a href="index.html" class="logo-omnes-viae">Omnes Viae</a>
     <nav class="menu-pagina" aria-label="Navegação principal">
@@ -26,16 +27,15 @@
 
     <section class="area-filtros" aria-label="Filtros">
       <div class="grupo-filtro">
-        <span class="rotulo-filtro">Agência</span>
+        <span class="rotulo-filtro">[ AGÊNCIA ]</span>
         <div class="grupo-filtro" id="filtros-agencia"></div>
       </div>
       <div class="grupo-filtro">
-        <span class="rotulo-filtro">Especialidade</span>
+        <span class="rotulo-filtro">[ ESPECIALIDADE ]</span>
         <div class="grupo-filtro" id="filtros-especialidade"></div>
       </div>
     </section>
 
-    <p class="contador-modelos" id="contador-modelos"></p>
     <section class="grade-modelos" id="grade-modelos" aria-label="Modelos"></section>
   </main>
 
@@ -58,7 +58,6 @@
     const areaAgencia = document.getElementById("filtros-agencia");
     const areaEspecialidade = document.getElementById("filtros-especialidade");
     const grade = document.getElementById("grade-modelos");
-    const contador = document.getElementById("contador-modelos");
 
     function botaoFiltro(texto, valor, ativo) {
       return `<button class="filtro ${ativo ? "ativo" : ""}" data-valor="${valor}">${texto}</button>`;
@@ -87,17 +86,16 @@
         return passaAgencia && passaEspecialidade;
       });
 
-      contador.textContent = filtrados.length + (filtrados.length === 1 ? " modelo" : " modelos");
-
       if (filtrados.length === 0) {
         grade.innerHTML = `<p class="sem-resultados">Nenhum modelo encontrado com esses filtros.</p>`;
         return;
       }
 
-      grade.innerHTML = filtrados.map((modelo) => {
+      grade.innerHTML = filtrados.map((modelo, indice) => {
         const agencia = obterAgenciaPorId(modelo.agenciaId);
         return `
           <a class="cartao-modelo" href="modelo.html?id=${modelo.id}">
+            <p class="numero-modelo">[ ${String(indice + 1).padStart(2, "0")} ]</p>
             <div class="midia-modelo">${renderizarMidiaModelo(modelo)}</div>
             <div class="info-modelo">
               <h2 class="nome-modelo">${modelo.nome}</h2>
