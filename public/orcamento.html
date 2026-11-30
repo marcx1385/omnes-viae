@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orçamento — Omnes Viae</title>
+  <link rel="stylesheet" href="css/estilo.css" />
+  <link rel="stylesheet" href="css/paginas.css" />
+</head>
+<body>
+  <header class="cabecalho-pagina">
+    <a href="index.html" class="logo-omnes-viae">Omnes Viae</a>
+    <nav class="menu-pagina" aria-label="Navegação principal">
+      <a href="catalogo.html">Catálogo</a>
+      <a href="agencias.html">Agências</a>
+      <a href="orcamento.html" class="ativo">Orçamento</a>
+    </nav>
+  </header>
+
+  <main class="conteudo-pagina">
+    <h1 class="titulo-pagina">Solicitar Orçamento</h1>
+    <p class="subtitulo-pagina">
+      Revise os modelos escolhidos, preencha seus dados e a Omnes Viae entra em contato com a proposta.
+    </p>
+
+    <div class="layout-orcamento">
+      <!-- Coluna 1: lista de modelos escolhidos -->
+      <section aria-label="Modelos escolhidos">
+        <h2 class="titulo-bloco">Sua seleção</h2>
+        <div class="topo-lista">
+          <span id="contador-lista"></span>
+          <button type="button" class="botao-texto" id="botao-limpar">Limpar lista</button>
+        </div>
+        <div id="lista-modelos"></div>
+      </section>
+
+      <!-- Coluna 2: formulário -->
+      <section aria-label="Seus dados">
+        <h2 class="titulo-bloco">Seus dados</h2>
+        <form class="form-orcamento" id="form-orcamento">
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required />
+          </div>
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="campo">
+            <label for="telefone">Telefone (opcional)</label>
+            <input type="tel" id="telefone" name="telefone" />
+          </div>
+          <div class="campo">
+            <label for="projeto">Empresa ou projeto</label>
+            <input type="text" id="projeto" name="projeto" />
+          </div>
+          <div class="campo">
+            <label for="mensagem">Detalhes do trabalho</label>
+            <textarea id="mensagem" name="mensagem"
+              placeholder="Tipo de campanha, datas, local, observações..."></textarea>
+          </div>
+          <button type="submit" class="botao-enviar" id="botao-enviar">Enviar solicitação</button>
+          <p class="mensagem-form" id="mensagem-form" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script>
+    // A lista de escolhidos fica guardada no navegador (localStorage),
+    // com esta "chave". A página modelo.html vai usar a MESMA chave para adicionar.
+    const CHAVE_LISTA = "omnes-viae-lista";
+
+    function lerLista() {
+      try {
+        const lista = JSON.parse(localStorage.getItem(CHAVE_LISTA));
+        return Array.isArray(lista) ? lista : [];
+      } catch (erro) {
+        return [];
+      }
+    }
+
+    function salvarLista(lista) {
+      localStorage.setItem(CHAVE_LISTA, JSON.stringify(lista));
+    }
+
+    const areaLista = document.getElementById("lista-modelos");
+    const contador = document.getElementById("contador-lista");
+    const botaoLimpar = document.getElementById("botao-limpar");
+    const botaoEnviar = document.getElementById("botao-enviar");
+    const form = document.getElementById("form-orcamento");
+    const mensagemForm = document.getElementById("mensagem-form");
+
+    // Transforma os ids guardados em modelos reais do dados.js (ignora ids inválidos)
+    function modelosEscolhidos() {
+      return lerLista()
+        .map((id) => MODELOS_OMNES_VIAE.find((m) => m.id === id))
+        .filter(Boolean);
+    }
+
+    function desenharLista() {
+      const modelos = modelosEscolhidos();
+
+      contador.textContent = modelos.length + (modelos.length === 1 ? " modelo" : " modelos");
+      botaoLimpar.style.display = modelos.length ? "inline" : "none";
+      botaoEnviar.disabled = modelos.length === 0;
+
+      if (modelos.length === 0) {
+        areaLista.innerHTML = `
+          <p class="lista-vazia">
+            Sua lista está vazia. Explore o <a href="catalogo.html">catálogo</a>
+            e escolha os modelos para o orçamento.
+          </p>`;
+        return;
+      }
+
+      areaLista.innerHTML = modelos.map((modelo) => {
+        const agencia = obterAgenciaPorId(modelo.agenciaId);
+        return `
+          <div class="item-lista">
+            <a href="modelo.html?id=${modelo.id}" class="midia-item">${renderizarMidiaModelo(modelo)}</a>
+            <div>
+              <a href="modelo.html?id=${modelo.id}"><h3 class="nome-modelo">${modelo.nome}</h3></a>
+              <p class="agencia-modelo">${agencia ? agencia.nome : ""}</p>
+              <p class="especialidades-modelo">${modelo.especialidades.join(" · ")}</p>
+            </div>
+            <button type="button" class="botao-texto" data-remover="${modelo.id}">Remover</button>
+          </div>`;
+      }).join("");
+    }
+
+    function mostrarMensagem(texto, tipo) {
+      mensagemForm.textContent = texto;
+      mensagemForm.className = "mensagem-form " + (tipo || "");
+    }
+
+    // Remover um modelo da lista
+    areaLista.addEventListener("click", (evento) => {
+      const botao = evento.target.closest("[data-remover]");
+      if (!botao) return;
+      salvarLista(lerLista().filter((id) => id !== botao.dataset.remover));
+      desenharLista();
+    });
+
+    // Limpar tudo
+    botaoLimpar.addEventListener("click", () => {
+      salvarLista([]);
+      desenharLista();
+    });
+
+    // Enviar solicitação
+    form.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      const modelos = modelosEscolhidos();
+      if (modelos.length === 0) {
+        mostrarMensagem("Escolha ao menos um modelo no catálogo.", "erro");
+        return;
+      }
+
+      // Os dados que serão enviados ao servidor
+      const solicitacao = {
+        nome: form.nome.value.trim(),
+        email: form.email.value.trim(),
+        telefone: form.telefone.value.trim(),
+        projeto: form.projeto.value.trim(),
+        mensagem: form.mensagem.value.trim(),
+        modelos: modelos.map((m) => m.id)
+      };
+
+      // PROVISÓRIO: ainda não existe back-end, então por enquanto só mostramos
+      // os dados no Console (F12). Quando o servidor e o banco estiverem prontos,
+      // aqui entra um fetch("/api/orcamentos", ...) enviando "solicitacao".
+      console.log("Solicitação (ainda não salva em banco):", solicitacao);
+
+      mostrarMensagem("Solicitação recebida. A Omnes Viae entrará em contato em breve.", "sucesso");
+    });
+
+    desenharLista();
+  </script>
+</body>
+</html>
