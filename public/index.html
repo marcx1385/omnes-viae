@@ -107,20 +107,26 @@
     <!-- Seção 2: Duas imagens grandes lado a lado funcionando como botões -->
     <section class="grade-dupla-home" aria-label="Destaques da agência">
       <a href="catalogo.html" class="cartao-imagem-home">
-        <!-- Substitua este bloco pelo <img src="assets/imagens/destaque-catalogo.jpg" alt="..."> quando tiver a imagem -->
+        <!-- Placeholder: aparece só se a foto não existir -->
         <div class="placeholder-midia" aria-hidden="true">
           <span>Placeholder Imagem 01 — Editorial / Especialidades</span>
           <small>Substituir por imagem gerada por IA</small>
         </div>
+        <!-- Foto: fica por cima do placeholder. Se falhar, ela se remove -->
+        <img src="assets/imagens/destaque-catalogo.jpg"
+             alt="Catálogo e especialidades Omnes Viae"
+             onerror="this.remove()" />
         <span class="legenda-cartao-home">Catálogo &amp; Especialidades</span>
       </a>
 
       <a href="agencias.html" class="cartao-imagem-home">
-        <!-- Substitua este bloco pelo <img src="assets/imagens/destaque-agencias.jpg" alt="..."> quando tiver a imagem -->
         <div class="placeholder-midia" aria-hidden="true">
           <span>Placeholder Imagem 02 — Agências Parceiras</span>
           <small>Substituir por imagem gerada por IA</small>
         </div>
+        <img src="assets/imagens/destaque-agencias.jpg"
+             alt="Agências parceiras Omnes Viae"
+             onerror="this.remove()" />
         <span class="legenda-cartao-home">Agências Parceiras</span>
       </a>
     </section>
