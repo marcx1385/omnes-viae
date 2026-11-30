@@ -42,7 +42,8 @@
         <form class="form-orcamento" id="form-orcamento">
           <div class="campo">
             <label for="nome">Nome</label>
-            <input type="text" id="nome" name="nome" required />
+            <input type="text" id="nome" name="nome"
+              placeholder="Nome Sobrenome" pattern="[^\s]+\s[^\s]+" required />
           </div>
           <div class="campo">
             <label for="email">E-mail</label>
@@ -50,7 +51,8 @@
           </div>
           <div class="campo">
             <label for="telefone">Telefone (opcional)</label>
-            <input type="tel" id="telefone" name="telefone" />
+            <input type="tel" id="telefone" name="telefone"
+              placeholder="(xx) xxxxx-xxxx" inputmode="numeric" maxlength="15" />
           </div>
           <div class="campo">
             <label for="projeto">Empresa ou projeto</label>
@@ -93,6 +95,59 @@
     const botaoEnviar = document.getElementById("botao-enviar");
     const form = document.getElementById("form-orcamento");
     const mensagemForm = document.getElementById("mensagem-form");
+    const campoNome = document.getElementById("nome");
+    const campoEmail = document.getElementById("email");
+    const campoTelefone = document.getElementById("telefone");
+
+    function nomeValido(nome) {
+      const partes = nome.trim().split(/\s+/);
+      return partes.length === 2 && partes.every((parte) => parte.length > 0);
+    }
+
+    function emailValido(email) {
+      const valor = email.trim();
+      return valor.includes("@") && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(valor);
+    }
+
+    function formatarTelefone(valor) {
+      const digitos = valor.replace(/\D/g, "").slice(0, 11);
+      if (digitos.length === 0) return "";
+      if (digitos.length <= 2) return `(${digitos}`;
+      if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+      if (digitos.length <= 10) {
+        return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+      }
+      return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+    }
+
+    campoTelefone.addEventListener("input", () => {
+      campoTelefone.value = formatarTelefone(campoTelefone.value);
+    });
+
+    campoNome.addEventListener("input", () => {
+      campoNome.setCustomValidity(
+        campoNome.value.trim() && !nomeValido(campoNome.value)
+          ? "Informe exatamente dois nomes separados por um espaço."
+          : ""
+      );
+    });
+
+    campoEmail.addEventListener("input", () => {
+      campoEmail.setCustomValidity(
+        campoEmail.value.trim() && !emailValido(campoEmail.value)
+          ? "Informe um e-mail válido, contendo @ e ponto."
+          : ""
+      );
+    });
+
+    campoTelefone.addEventListener("input", () => {
+      const digitos = campoTelefone.value.replace(/\D/g, "");
+      campoTelefone.setCustomValidity(
+        digitos && digitos.length !== 10 && digitos.length !== 11
+          ? "Informe o telefone com DDD e 10 ou 11 dígitos."
+          : ""
+      );
+    });
 
     // Transforma os ids guardados em modelos reais do dados.js (ignora ids inválidos)
     function modelosEscolhidos() {
@@ -160,6 +215,32 @@
         mostrarMensagem("Escolha ao menos um modelo no catálogo.", "erro");
         return;
       }
+
+      if (!nomeValido(form.nome.value)) {
+        campoNome.setCustomValidity("Informe exatamente dois nomes separados por um espaço.");
+        campoNome.reportValidity();
+        mostrarMensagem("Informe exatamente dois nomes separados por um espaço.", "erro");
+        return;
+      }
+      campoNome.setCustomValidity("");
+
+      if (!emailValido(form.email.value)) {
+        campoEmail.setCustomValidity("Informe um e-mail válido, contendo @ e ponto.");
+        campoEmail.reportValidity();
+        mostrarMensagem("Informe um e-mail válido, contendo @ e ponto.", "erro");
+        return;
+      }
+      campoEmail.setCustomValidity("");
+
+      const digitosTelefone = form.telefone.value.replace(/\D/g, "");
+      if (digitosTelefone && digitosTelefone.length !== 10 && digitosTelefone.length !== 11) {
+        campoTelefone.setCustomValidity("Informe o telefone com DDD e 10 ou 11 dígitos.");
+        campoTelefone.reportValidity();
+        mostrarMensagem("Informe o telefone no formato (xx) xxxxx-xxxx.", "erro");
+        return;
+      }
+      campoTelefone.setCustomValidity("");
+      form.telefone.value = formatarTelefone(form.telefone.value);
 
       // Os dados que serão enviados ao servidor
       const solicitacao = {
