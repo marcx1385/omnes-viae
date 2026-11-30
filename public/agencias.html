@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agências Parceiras — Omnes Viae</title>
+  <link rel="stylesheet" href="css/estilo.css" />
+  <link rel="stylesheet" href="css/paginas.css" />
+</head>
+<body>
+  <header class="cabecalho-pagina">
+    <a href="index.html" class="logo-omnes-viae">Omnes Viae</a>
+    <nav class="menu-pagina" aria-label="Navegação principal">
+      <a href="catalogo.html">Catálogo</a>
+      <a href="agencias.html" class="ativo">Agências</a>
+      <a href="orcamento.html">Orçamento</a>
+    </nav>
+  </header>
+
+  <main class="conteudo-pagina">
+    <h1 class="titulo-pagina">Agências Parceiras</h1>
+    <p class="subtitulo-pagina">
+      Quatro agências reunidas em um só lugar. Conheça cada uma e explore os talentos do seu catálogo.
+    </p>
+
+    <section class="grade-agencias" id="grade-agencias" aria-label="Lista de agências">
+      <!-- Os cartões são criados pelo JavaScript abaixo, a partir do dados.js -->
+    </section>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script>
+    // Pega o espaço da página onde os cartões vão entrar
+    const grade = document.getElementById("grade-agencias");
+
+    // Para cada agência do dados.js, monta um cartão
+    grade.innerHTML = AGENCIAS_OMNES_VIAE.map((agencia, indice) => {
+      // Conta quantos modelos pertencem a essa agência
+      const quantidade = MODELOS_OMNES_VIAE.filter(
+        (modelo) => modelo.agenciaId === agencia.id
+      ).length;
+
+      const numero = String(indice + 1).padStart(2, "0");
+
+      return `
+        <article class="cartao-agencia">
+          <span class="numero-agencia">${numero}</span>
+          <h2 class="nome-agencia">${agencia.nome}</h2>
+          <p class="cidade-agencia">${agencia.cidade}</p>
+          <p class="especialidade-agencia">${agencia.especialidadeDestaque}</p>
+          <p class="descricao-agencia">${agencia.descricao}</p>
+          <div class="rodape-cartao-agencia">
+            <span>${quantidade} modelos</span>
+            <a href="catalogo.html?agencia=${agencia.id}">Ver modelos →</a>
+          </div>
+        </article>
+      `;
+    }).join("");
+  </script>
+</body>
+</html>

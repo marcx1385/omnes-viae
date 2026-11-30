@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo — Omnes Viae</title>
+  <link rel="stylesheet" href="css/estilo.css" />
+  <link rel="stylesheet" href="css/paginas.css" />
+</head>
+<body>
+  <header class="cabecalho-pagina">
+    <a href="index.html" class="logo-omnes-viae">Omnes Viae</a>
+    <nav class="menu-pagina" aria-label="Navegação principal">
+      <a href="catalogo.html" class="ativo">Catálogo</a>
+      <a href="agencias.html">Agências</a>
+      <a href="orcamento.html">Orçamento</a>
+    </nav>
+  </header>
+
+  <main class="conteudo-pagina">
+    <h1 class="titulo-pagina">Catálogo</h1>
+    <p class="subtitulo-pagina">
+      Todos os talentos das agências parceiras em um só lugar. Filtre por agência ou especialidade.
+    </p>
+
+    <section class="area-filtros" aria-label="Filtros">
+      <div class="grupo-filtro">
+        <span class="rotulo-filtro">Agência</span>
+        <div class="grupo-filtro" id="filtros-agencia"></div>
+      </div>
+      <div class="grupo-filtro">
+        <span class="rotulo-filtro">Especialidade</span>
+        <div class="grupo-filtro" id="filtros-especialidade"></div>
+      </div>
+    </section>
+
+    <p class="contador-modelos" id="contador-modelos"></p>
+    <section class="grade-modelos" id="grade-modelos" aria-label="Modelos"></section>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script>
+    // Lê o endereço da página. Se vier "catalogo.html?agencia=ag-02",
+    // a agência já começa selecionada (é o que o botão "Ver modelos" das agências faz)
+    const parametros = new URLSearchParams(window.location.search);
+    let agenciaAtiva = parametros.get("agencia");
+    if (!obterAgenciaPorId(agenciaAtiva)) {
+      agenciaAtiva = "todas";
+    }
+    let especialidadeAtiva = "todas";
+
+    // Monta a lista de especialidades sem repetir, a partir dos modelos
+    const todasEspecialidades = [
+      ...new Set(MODELOS_OMNES_VIAE.flatMap((modelo) => modelo.especialidades))
+    ].sort();
+
+    const areaAgencia = document.getElementById("filtros-agencia");
+    const areaEspecialidade = document.getElementById("filtros-especialidade");
+    const grade = document.getElementById("grade-modelos");
+    const contador = document.getElementById("contador-modelos");
+
+    function botaoFiltro(texto, valor, ativo) {
+      return `<button class="filtro ${ativo ? "ativo" : ""}" data-valor="${valor}">${texto}</button>`;
+    }
+
+    function desenharFiltros() {
+      areaAgencia.innerHTML =
+        botaoFiltro("Todas", "todas", agenciaAtiva === "todas") +
+        AGENCIAS_OMNES_VIAE.map((ag) =>
+          botaoFiltro(ag.nome, ag.id, agenciaAtiva === ag.id)
+        ).join("");
+
+      areaEspecialidade.innerHTML =
+        botaoFiltro("Todas", "todas", especialidadeAtiva === "todas") +
+        todasEspecialidades.map((esp) =>
+          botaoFiltro(esp, esp, especialidadeAtiva === esp)
+        ).join("");
+    }
+
+    function desenharModelos() {
+      // Mantém só os modelos que passam nos dois filtros
+      const filtrados = MODELOS_OMNES_VIAE.filter((modelo) => {
+        const passaAgencia = agenciaAtiva === "todas" || modelo.agenciaId === agenciaAtiva;
+        const passaEspecialidade =
+          especialidadeAtiva === "todas" || modelo.especialidades.includes(especialidadeAtiva);
+        return passaAgencia && passaEspecialidade;
+      });
+
+      contador.textContent = filtrados.length + (filtrados.length === 1 ? " modelo" : " modelos");
+
+      if (filtrados.length === 0) {
+        grade.innerHTML = `<p class="sem-resultados">Nenhum modelo encontrado com esses filtros.</p>`;
+        return;
+      }
+
+      grade.innerHTML = filtrados.map((modelo) => {
+        const agencia = obterAgenciaPorId(modelo.agenciaId);
+        return `
+          <a class="cartao-modelo" href="modelo.html?id=${modelo.id}">
+            <div class="midia-modelo">${renderizarMidiaModelo(modelo)}</div>
+            <div class="info-modelo">
+              <h2 class="nome-modelo">${modelo.nome}</h2>
+              <p class="agencia-modelo">${agencia ? agencia.nome : ""}</p>
+              <p class="especialidades-modelo">${modelo.especialidades.join(" · ")}</p>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    // Quando alguém clica em um botão de filtro, atualiza e redesenha tudo
+    areaAgencia.addEventListener("click", (evento) => {
+      const botao = evento.target.closest("button");
+      if (!botao) return;
+      agenciaAtiva = botao.dataset.valor;
+      desenharFiltros();
+      desenharModelos();
+    });
+
+    areaEspecialidade.addEventListener("click", (evento) => {
+      const botao = evento.target.closest("button");
+      if (!botao) return;
+      especialidadeAtiva = botao.dataset.valor;
+      desenharFiltros();
+      desenharModelos();
+    });
+
+    desenharFiltros();
+    desenharModelos();
+  </script>
+</body>
+</html>

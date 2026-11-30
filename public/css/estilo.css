@@ -1,0 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap');
+
+:root {
+  --fundo-escuro: #0e0e0e;
+  --fundo-superficie: #161616;
+  --branco-editorial: #f5f3ef;
+  --borda-fina: rgba(245, 243, 239, 0.78);
+  --texto-suave: #b8b3aa;
+  --sepia-suave: #2b2621;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--fundo-escuro);
+  color: var(--branco-editorial);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Logotipo caligráfico "Omnes Viae" */
+.logo-omnes-viae {
+  font-family: 'Alex Brush', cursive;
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-weight: 400;
+  color: #ffffff;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+}
+
+/* Seção inicial: vídeo dentro de um recorte editorial com moldura branca fina */
+
+.hero-editorial {
+  min-height: 100vh;
+  padding: 16px;
+  background-color: var(--branco-editorial);
+}
+
+.recorte-video {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 32px);
+  min-height: 520px;
+  overflow: hidden;
+  background-color: var(--fundo-superficie);
+}
+
+
+.recorte-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sobreposicao-capa {
+  position: absolute;
+  inset: 0;
+  padding: 28px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 10, 0.35),
+    rgba(10, 10, 10, 0.15) 50%,
+    rgba(10, 10, 10, 0.45)
+  );
+  pointer-events: none;
+}
+
+.sobreposicao-capa a,
+.sobreposicao-capa button {
+  pointer-events: auto;
+}
+
+/* Faixa inferior com duas imagens grandes lado a lado (sem recorte de vídeo) */
+.grade-dupla-home {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 8px;
+  background-color: var(--branco-editorial);
+}
+
+.cartao-imagem-home {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--branco-editorial);
+  background-color: var(--sepia-suave);
+  display: flex;
+  align-items: flex-end;
+  padding: 28px;
+}
+
+.cartao-imagem-home img,
+.cartao-imagem-home .placeholder-midia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(75%) contrast(1.08);
+  transition: transform 0.6s ease, filter 0.6s ease;
+}
+
+.cartao-imagem-home:hover img,
+.cartao-imagem-home:hover .placeholder-midia {
+  transform: scale(1.03);
+  filter: grayscale(40%) contrast(1.12);
+}
+
+.legenda-cartao-home {
+  position: relative;
+  z-index: 2;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+/* Estilo padrão de placeholder para você substituir depois por fotos reais/IA */
+.placeholder-midia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  background: radial-gradient(circle at top, #38322c, #171513 75%);
+  color: var(--texto-suave);
+  border: 1px dashed rgba(245, 243, 239, 0.25);
+}
+
+.placeholder-midia span {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--branco-editorial);
+}
+
+.placeholder-midia small {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .hero-editorial {
+    padding: 14px;
+  }
+
+  .recorte-video {
+    aspect-ratio: 4 / 5;
+    max-height: 85vh;
+  }
+
+  .grade-dupla-home {
+    grid-template-columns: 1fr;
+  }
+}

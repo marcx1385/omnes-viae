@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omnes Viae — Catálogo de Modelos & Agências</title>
+  <link rel="stylesheet" href="css/estilo.css" />
+  <style>
+    /* Ajustes específicos da página inicial para navegação editorial */
+    .barra-topo-capa {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .menu-editorial {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .menu-editorial a {
+      color: var(--branco-editorial);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: border-color 0.3s ease;
+    }
+
+    .menu-editorial a:hover {
+      border-bottom-color: var(--branco-editorial);
+    }
+
+    .rodape-capa {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--branco-editorial);
+    }
+
+    .dica-rolagem {
+      color: var(--texto-suave);
+    }
+
+    @media (max-width: 768px) {
+      .sobreposicao-capa {
+        padding: 18px;
+      }
+
+      .barra-topo-capa {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .menu-editorial {
+        gap: 12px;
+        font-size: 0.7rem;
+      }
+
+      .rodape-capa {
+        flex-direction: column;
+        align-items: flex-start;
+        font-size: 0.68rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- Seção 1: Vídeo dentro de moldura branca fina estilo capa editorial -->
+    <section class="hero-editorial" aria-label="Capa editorial Omnes Viae">
+      <div class="recorte-video">
+        <video autoplay muted loop playsinline poster="">
+          <!-- Coloque seu vídeo em public/assets/video/ e ajuste o nome abaixo se necessário -->
+          <source src="assets/video/fundo.mp4" type="video/mp4" />
+          Seu navegador não suporta reprodução de vídeo.
+        </video>
+
+        <div class="sobreposicao-capa">
+          <div class="barra-topo-capa">
+            <a href="index.html" class="logo-omnes-viae">Omnes Viae</a>
+
+            <nav class="menu-editorial" aria-label="Navegação principal">
+              <a href="catalogo.html">Catálogo</a>
+              <a href="agencias.html">Agências</a>
+              <a href="orcamento.html">Orçamento</a>
+            </nav>
+          </div>
+
+          <div class="rodape-capa">
+            <span>Curadoria de Talentos &amp; Agências</span>
+            <span class="dica-rolagem">Role para explorar ↓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção 2: Duas imagens grandes lado a lado funcionando como botões -->
+    <section class="grade-dupla-home" aria-label="Destaques da agência">
+      <a href="catalogo.html" class="cartao-imagem-home">
+        <!-- Substitua este bloco pelo <img src="assets/imagens/destaque-catalogo.jpg" alt="..."> quando tiver a imagem -->
+        <div class="placeholder-midia" aria-hidden="true">
+          <span>Placeholder Imagem 01 — Editorial / Especialidades</span>
+          <small>Substituir por imagem gerada por IA</small>
+        </div>
+        <span class="legenda-cartao-home">Catálogo &amp; Especialidades</span>
+      </a>
+
+      <a href="agencias.html" class="cartao-imagem-home">
+        <!-- Substitua este bloco pelo <img src="assets/imagens/destaque-agencias.jpg" alt="..."> quando tiver a imagem -->
+        <div class="placeholder-midia" aria-hidden="true">
+          <span>Placeholder Imagem 02 — Agências Parceiras</span>
+          <small>Substituir por imagem gerada por IA</small>
+        </div>
+        <span class="legenda-cartao-home">Agências Parceiras</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>
