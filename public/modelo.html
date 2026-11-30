@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelo — Omnes Viae</title>
+  <link href="https://fonts.cdnfonts.com/css/ballet" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilo.css" />
+  <link rel="stylesheet" href="css/paginas.css" />
+</head>
+<body class="pagina-modelo">
+  <header class="cabecalho-pagina">
+    <a href="index.html" class="logo-omnes-viae">Omnes Viae</a>
+    <nav class="menu-pagina" aria-label="Navegação principal">
+      <a href="catalogo.html" class="ativo">Catálogo</a>
+      <a href="agencias.html">Agências</a>
+      <a href="orcamento.html">Orçamento</a>
+    </nav>
+  </header>
+
+  <main class="conteudo-pagina">
+    <a href="catalogo.html" class="voltar-catalogo">← Voltar ao catálogo</a>
+
+    <!-- O conteúdo do modelo é criado pelo JavaScript abaixo, a partir do dados.js -->
+    <div id="area-modelo"></div>
+  </main>
+
+  <script src="js/dados.js"></script>
+  <script>
+    // Mesma chave usada pela página orcamento.html.
+    // É assim que as duas páginas "conversam": ambas leem e gravam a mesma lista.
+    const CHAVE_LISTA = "omnes-viae-lista";
+
+    function lerLista() {
+      try {
+        const lista = JSON.parse(localStorage.getItem(CHAVE_LISTA));
+        return Array.isArray(lista) ? lista : [];
+      } catch (erro) {
+        return [];
+      }
+    }
+
+    function salvarLista(lista) {
+      localStorage.setItem(CHAVE_LISTA, JSON.stringify(lista));
+    }
+
+    // Lê o endereço da página. Em "modelo.html?id=mod-03", o id é "mod-03"
+    const parametros = new URLSearchParams(window.location.search);
+    const idModelo = parametros.get("id");
+    const modelo = MODELOS_OMNES_VIAE.find((m) => m.id === idModelo);
+    const area = document.getElementById("area-modelo");
+
+    if (!modelo) {
+      // Id ausente ou inválido: avisa e leva de volta ao catálogo
+      area.innerHTML = `
+        <p class="lista-vazia">
+          Modelo não encontrado. Volte ao <a href="catalogo.html">catálogo</a>
+          e escolha um dos talentos disponíveis.
+        </p>`;
+    } else {
+      const agencia = obterAgenciaPorId(modelo.agenciaId);
+      const nomeAgencia = agencia ? agencia.nome : "";
+
+      document.title = modelo.nome + " — Omnes Viae";
+
+      area.innerHTML = `
+        <article class="layout-modelo">
+          <div class="midia-modelo-grande">${renderizarMidiaModelo(modelo)}</div>
+
+          <div class="info-modelo-detalhe">
+            <p class="agencia-modelo-detalhe">${nomeAgencia}</p>
+            <h1 class="nome-modelo-detalhe">${modelo.nome}</h1>
+            <p class="especialidades-modelo">${modelo.especialidades.join(" · ")}</p>
+
+            <dl class="ficha-modelo">
+              <div><dt>Altura</dt><dd>${modelo.altura}</dd></div>
+              <div><dt>Cidade</dt><dd>${modelo.cidade}</dd></div>
+              <div><dt>Agência</dt><dd>${nomeAgencia}</dd></div>
+            </dl>
+
+            <p class="bio-modelo">${modelo.bio}</p>
+
+            <div class="acoes-modelo">
+              <button type="button" class="botao-enviar" id="botao-adicionar">Adicionar à lista</button>
+              <p class="mensagem-form" id="mensagem-lista" role="status"></p>
+            </div>
+          </div>
+        </article>`;
+
+      const botao = document.getElementById("botao-adicionar");
+      const mensagem = document.getElementById("mensagem-lista");
+
+      // Ajusta o botão conforme o modelo já esteja (ou não) na lista
+      function atualizarBotao() {
+        const lista = lerLista();
+        const jaEsta = lista.includes(modelo.id);
+
+        botao.disabled = jaEsta;
+        botao.textContent = jaEsta ? "Já está na sua lista" : "Adicionar à lista";
+
+        if (jaEsta) {
+          const total = lista.length + (lista.length === 1 ? " modelo" : " modelos");
+          mensagem.innerHTML = `${total} na lista. <a href="orcamento.html">Ver orçamento</a>`;
+          mensagem.className = "mensagem-form sucesso";
+        } else {
+          mensagem.textContent = "";
+          mensagem.className = "mensagem-form";
+        }
+      }
+
+      // Ao clicar: só adiciona se ainda não estiver na lista (evita duplicar)
+      botao.addEventListener("click", () => {
+        const lista = lerLista();
+        if (!lista.includes(modelo.id)) {
+          lista.push(modelo.id);
+          salvarLista(lista);
+        }
+        atualizarBotao();
+      });
+
+      atualizarBotao();
+    }
+  </script>
+</body>
+</html>
