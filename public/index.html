@@ -8,6 +8,25 @@
   <link rel="stylesheet" href="css/estilo.css" />
   <style>
     /* Ajustes específicos da página inicial para navegação editorial */
+    .grade-dupla-home {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 10%;
+      height: 100vh;
+      padding: 0;
+    }
+
+    .cartao-imagem-home {
+      height: 66vh;
+      aspect-ratio: auto;
+      padding: 24px;
+    }
+
+    .legenda-cartao-home {
+      font-family: 'Montserrat', sans-serif;
+      font-size: clamp(1rem, 1.3vw, 1.1rem);
+    }
+
     .barra-topo-capa {
       display: flex;
       justify-content: space-between;
@@ -52,24 +71,48 @@
     }
 
     @media (max-width: 768px) {
+      .hero-editorial {
+        height: 100vh;
+        min-height: 0;
+      }
+
+      .recorte-video {
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        aspect-ratio: auto;
+      }
+
       .sobreposicao-capa {
         padding: 18px;
       }
 
       .barra-topo-capa {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
       }
 
       .menu-editorial {
         gap: 12px;
         font-size: 0.7rem;
+        justify-content: center;
       }
 
       .rodape-capa {
         flex-direction: column;
         align-items: flex-start;
         font-size: 0.68rem;
+      }
+
+      .grade-dupla-home {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, 40vh);
+        align-content: center;
+        gap: 20px;
+      }
+
+      .cartao-imagem-home {
+        height: 40vh;
       }
     }
   </style>
