@@ -46,7 +46,8 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
-.titulo-pagina {
+.titulo-pagina,
+.titulo-special-thanks {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
   font-size: clamp(2.4rem, 5vw, 4.4rem);
@@ -179,12 +180,6 @@
 
 .pagina-catalogo {
   font-family: 'JetBrains Mono', monospace;
-}
-
-.pagina-catalogo .titulo-pagina {
-  font-family: inherit;
-  font-weight: 400;
-  letter-spacing: 0.013em;
 }
 
 .pagina-catalogo .subtitulo-pagina {
@@ -375,11 +370,6 @@
 
 .pagina-orcamento {
   font-family: 'JetBrains Mono', monospace;
-}
-
-.pagina-orcamento .titulo-pagina {
-  font-weight: 400;
-  letter-spacing: 0.02em;
 }
 
 .pagina-orcamento .subtitulo-pagina {
@@ -711,12 +701,6 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
-.pagina-sobre .titulo-pagina {
-  font-family: inherit;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  letter-spacing: 0.02em;
-}
-
 .pagina-sobre .subtitulo-pagina {
   max-width: none;
   margin-top: 10px;
@@ -787,11 +771,6 @@
 .pagina-special-thanks .titulo-special-thanks {
   margin: 0;
   color: var(--branco-editorial);
-  font-family: 'Ballet', cursive;
-  font-size: clamp(2.6rem, 8vw, 5.2rem);
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  line-height: 1;
   text-align: right;
   white-space: nowrap;
 }
@@ -895,10 +874,6 @@
 }
 
 @media (max-width: 768px) {
-  .pagina-special-thanks .titulo-special-thanks {
-    font-size: clamp(2.4rem, 10vw, 4rem);
-  }
-
   .special-thanks-list {
     gap: 104px;
     margin-top: 64px;
