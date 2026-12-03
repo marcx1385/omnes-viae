@@ -3,7 +3,7 @@
 .cabecalho-pagina {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   padding: 64px 52px 44px;
   border-bottom: 1px solid var(--borda-fina);
