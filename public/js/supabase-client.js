@@ -50,13 +50,14 @@ function normalizarTalentos(talentos) {
         ? null
         : Number(talento.altura_cm);
     const agenciaId = agenciaRelacionada?.id ?? talento.agencia_id;
-    const numero = String(indice + 1).padStart(2, "0");
+    const numero = String(talento.ordem ?? indice + 1).padStart(2, "0");
 
     return {
       ...talento,
       id: String(talento.id),
       agenciaId: agenciaId === null || agenciaId === undefined ? "" : String(agenciaId),
       agenciaNome: agenciaRelacionada?.nome || "",
+      agenciaCidade: agenciaRelacionada?.cidades || "",
       especialidades,
       altura: alturaCm !== null && Number.isFinite(alturaCm)
         ? `${(alturaCm / 100).toFixed(2).replace(".", ",")} m`
@@ -95,4 +96,15 @@ window.carregarDadosSupabase = async function () {
     agencias: normalizarAgencias(resultadoAgencias.data || []),
     modelos: normalizarTalentos(resultadoTalentos.data || [])
   };
+};
+
+window.buscarTalentoSupabase = async function (id) {
+  const { data, error } = await window.sb
+    .from("talento")
+    .select("*, agencia(id, nome, cidades), talento_especialidade(especialidade(nome))")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data ? normalizarTalentos([data])[0] : null;
 };
