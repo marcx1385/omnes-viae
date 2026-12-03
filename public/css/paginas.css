@@ -883,6 +883,17 @@
   transform: translateY(0);
 }
 
+.thanks-closing {
+  max-width: 680px;
+  margin: clamp(120px, 18vw, 230px) auto 0;
+  padding-bottom: 48px;
+  color: var(--texto-suave);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  text-align: center;
+}
+
 @media (max-width: 768px) {
   .pagina-special-thanks .titulo-special-thanks {
     font-size: clamp(2.4rem, 10vw, 4rem);
@@ -891,6 +902,11 @@
   .special-thanks-list {
     gap: 104px;
     margin-top: 64px;
+  }
+
+  .thanks-closing {
+    margin-top: 104px;
+    padding-bottom: 16px;
   }
 
   .thanks-item {
