@@ -215,9 +215,12 @@
       desenharLista();
     });
 
+    let envioEmAndamento = false;
+
     // Enviar solicitação
-    form.addEventListener("submit", (evento) => {
+    form.addEventListener("submit", async (evento) => {
       evento.preventDefault();
+      if (envioEmAndamento) return;
 
       const modelos = modelosEscolhidos();
       if (modelos.length === 0) {
@@ -261,12 +264,49 @@
         modelos: modelos.map((m) => m.id)
       };
 
-      // PROVISÓRIO: ainda não existe back-end, então por enquanto só mostramos
-      // os dados no Console (F12). Quando o servidor e o banco estiverem prontos,
-      // aqui entra um fetch("/api/orcamentos", ...) enviando "solicitacao".
-      console.log("Solicitação (ainda não salva em banco):", solicitacao);
+      envioEmAndamento = true;
+      const textoBotaoOriginal = botaoEnviar.textContent;
+      botaoEnviar.disabled = true;
+      botaoEnviar.textContent = "Enviando...";
+      form.setAttribute("aria-busy", "true");
+      mostrarMensagem("Enviando solicitação...", "");
 
-      mostrarMensagem("Solicitação recebida. A Omnes Viae entrará em contato em breve.", "sucesso");
+      try {
+        const orcamentoId = crypto.randomUUID();
+        const { error: erroOrcamento } = await window.sb
+          .from("orcamento")
+          .insert({
+            id: orcamentoId,
+            nome: solicitacao.nome,
+            email: solicitacao.email,
+            telefone: solicitacao.telefone,
+            projeto: solicitacao.projeto,
+            mensagem: solicitacao.mensagem
+          });
+
+        if (erroOrcamento) throw erroOrcamento;
+
+        const { error: erroTalentos } = await window.sb
+          .from("orcamento_talento")
+          .insert(
+            solicitacao.modelos.map((talentoId) => ({
+              orcamento_id: orcamentoId,
+              talento_id: talentoId
+            }))
+          );
+
+        if (erroTalentos) throw erroTalentos;
+
+        mostrarMensagem("Solicitação recebida. A Omnes Viae entrará em contato em breve.", "sucesso");
+      } catch (erro) {
+        console.error("Não foi possível salvar a solicitação de orçamento.", erro);
+        mostrarMensagem("Não foi possível enviar a solicitação. Tente novamente.", "erro");
+      } finally {
+        envioEmAndamento = false;
+        form.removeAttribute("aria-busy");
+        botaoEnviar.textContent = textoBotaoOriginal;
+        desenharLista();
+      }
     });
 
     desenharLista();
