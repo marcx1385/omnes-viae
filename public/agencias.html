@@ -28,7 +28,7 @@
     </p>
 
     <section class="grade-agencias" id="grade-agencias" aria-label="Lista de agências">
-      <!-- Os cartões são criados pelo JavaScript abaixo, a partir do dados.js -->
+      <!-- Os cartões são criados pelo JavaScript a partir dos dados carregados. -->
     </section>
   </main>
 
@@ -36,32 +36,51 @@
   <script src="js/supabase-client.js"></script>
   <script src="js/dados.js"></script>
   <script>
-    // Pega o espaço da página onde os cartões vão entrar
     const grade = document.getElementById("grade-agencias");
+    const statusDados = document.createElement("p");
+    statusDados.setAttribute("role", "status");
+    statusDados.style.cssText =
+      "grid-column:1/-1;margin:12px 0 0;color:var(--texto-suave);font-size:12px;letter-spacing:.05em";
+    grade.before(statusDados);
 
-    // Para cada agência do dados.js, monta um cartão
-    grade.innerHTML = AGENCIAS_OMNES_VIAE.map((agencia, indice) => {
-      // Conta quantos modelos pertencem a essa agência
-      const quantidade = MODELOS_OMNES_VIAE.filter(
-        (modelo) => modelo.agenciaId === agencia.id
-      ).length;
+    function desenharAgencias() {
+      grade.innerHTML = AGENCIAS_OMNES_VIAE.map((agencia, indice) => {
+        const quantidade = MODELOS_OMNES_VIAE.filter(
+          (modelo) => String(modelo.agenciaId) === String(agencia.id)
+        ).length;
 
-      const numero = String(indice + 1).padStart(2, "0");
+        const numero = String(indice + 1).padStart(2, "0");
 
-      return `
-        <article class="cartao-agencia">
-          <span class="numero-agencia">${numero}</span>
-          <h2 class="nome-agencia">${agencia.nome}</h2>
-          <p class="cidade-agencia">${agencia.cidade}</p>
-          <p class="especialidade-agencia">${agencia.especialidadeDestaque}</p>
-          <p class="descricao-agencia">${agencia.descricao}</p>
-          <div class="rodape-cartao-agencia">
-            <span>${quantidade} modelos</span>
-            <a href="catalogo.html?agencia=${agencia.id}">Ver modelos →</a>
-          </div>
-        </article>
-      `;
-    }).join("");
+        return `
+          <article class="cartao-agencia">
+            <span class="numero-agencia">${numero}</span>
+            <h2 class="nome-agencia">${agencia.nome}</h2>
+            <p class="cidade-agencia">${agencia.cidade}</p>
+            <p class="especialidade-agencia">${agencia.especialidadeDestaque}</p>
+            <p class="descricao-agencia">${agencia.descricao}</p>
+            <div class="rodape-cartao-agencia">
+              <span>${quantidade} modelos</span>
+              <a href="catalogo.html?agencia=${encodeURIComponent(agencia.id)}">Ver modelos →</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    desenharAgencias();
+    statusDados.textContent = "Carregando agências...";
+
+    window.carregarDadosSupabase()
+      .then((dados) => {
+        AGENCIAS_OMNES_VIAE = dados.agencias;
+        MODELOS_OMNES_VIAE = dados.modelos;
+        desenharAgencias();
+        statusDados.remove();
+      })
+      .catch((erro) => {
+        console.warn("Não foi possível carregar as agências do Supabase; usando dados locais.", erro);
+        statusDados.textContent = "Não foi possível atualizar. Exibindo dados locais.";
+      });
   </script>
 </body>
 </html>

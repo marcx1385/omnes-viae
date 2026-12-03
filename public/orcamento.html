@@ -102,6 +102,11 @@
     const campoNome = document.getElementById("nome");
     const campoEmail = document.getElementById("email");
     const campoTelefone = document.getElementById("telefone");
+    const statusDados = document.createElement("p");
+    statusDados.setAttribute("role", "status");
+    statusDados.style.cssText =
+      "margin:8px 0;color:var(--texto-suave);font-size:12px;letter-spacing:.05em";
+    areaLista.before(statusDados);
 
     function nomeValido(nome) {
       const partes = nome.trim().split(/\s+/);
@@ -153,10 +158,10 @@
       );
     });
 
-    // Transforma os ids guardados em modelos reais do dados.js (ignora ids inválidos)
+    // Transforma os ids guardados em modelos reais (ignora ids inválidos)
     function modelosEscolhidos() {
       return lerLista()
-        .map((id) => MODELOS_OMNES_VIAE.find((m) => m.id === id))
+        .map((id) => MODELOS_OMNES_VIAE.find((m) => String(m.id) === String(id)))
         .filter(Boolean);
     }
 
@@ -180,9 +185,9 @@
         const agencia = obterAgenciaPorId(modelo.agenciaId);
         return `
           <div class="item-lista">
-            <a href="modelo.html?id=${modelo.id}" class="midia-item">${renderizarMidiaModelo(modelo)}</a>
+            <a href="modelo.html?id=${encodeURIComponent(modelo.id)}" class="midia-item">${renderizarMidiaModelo(modelo)}</a>
             <div>
-              <a href="modelo.html?id=${modelo.id}"><h3 class="nome-modelo">${modelo.nome}</h3></a>
+              <a href="modelo.html?id=${encodeURIComponent(modelo.id)}"><h3 class="nome-modelo">${modelo.nome}</h3></a>
               <p class="agencia-modelo">${agencia ? agencia.nome : ""}</p>
               <p class="especialidades-modelo">${modelo.especialidades.join(" · ")}</p>
             </div>
@@ -265,6 +270,18 @@
     });
 
     desenharLista();
+    statusDados.textContent = "Carregando seleção...";
+    window.carregarDadosSupabase()
+      .then((dados) => {
+        AGENCIAS_OMNES_VIAE = dados.agencias;
+        MODELOS_OMNES_VIAE = dados.modelos;
+        desenharLista();
+        statusDados.remove();
+      })
+      .catch((erro) => {
+        console.warn("Não foi possível carregar os talentos do Supabase; usando dados locais.", erro);
+        statusDados.textContent = "Não foi possível atualizar. Exibindo dados locais.";
+      });
   </script>
 </body>
 </html>

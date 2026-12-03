@@ -52,19 +52,28 @@
     // Lê o endereço da página. Em "modelo.html?id=mod-03", o id é "mod-03"
     const parametros = new URLSearchParams(window.location.search);
     const idModelo = parametros.get("id");
-    const modelo = MODELOS_OMNES_VIAE.find((m) => m.id === idModelo);
     const area = document.getElementById("area-modelo");
+    const statusDados = document.createElement("p");
+    statusDados.className = "lista-vazia";
+    statusDados.setAttribute("role", "status");
+    statusDados.style.cssText =
+      "margin:12px 0;color:var(--texto-suave);font-size:12px;letter-spacing:.05em";
+    area.before(statusDados);
 
-    if (!modelo) {
-      // Id ausente ou inválido: avisa e leva de volta ao catálogo
-      area.innerHTML = `
-        <p class="lista-vazia">
-          Modelo não encontrado. Volte ao <a href="catalogo.html">catálogo</a>
-          e escolha um dos talentos disponíveis.
-        </p>`;
-    } else {
+    function desenharModelo() {
+      const modelo = MODELOS_OMNES_VIAE.find((m) => String(m.id) === String(idModelo));
+
+      if (!modelo) {
+        area.innerHTML = `
+          <p class="lista-vazia">
+            Modelo não encontrado. Volte ao <a href="catalogo.html">catálogo</a>
+            e escolha um dos talentos disponíveis.
+          </p>`;
+        return;
+      }
+
       const agencia = obterAgenciaPorId(modelo.agenciaId);
-      const nomeAgencia = agencia ? agencia.nome : "";
+      const nomeAgencia = agencia ? agencia.nome : modelo.agenciaNome || "";
 
       document.title = modelo.nome + " — Omnes Viae";
 
@@ -125,6 +134,20 @@
 
       atualizarBotao();
     }
+
+    desenharModelo();
+    statusDados.textContent = "Carregando talento...";
+    window.carregarDadosSupabase()
+      .then((dados) => {
+        AGENCIAS_OMNES_VIAE = dados.agencias;
+        MODELOS_OMNES_VIAE = dados.modelos;
+        desenharModelo();
+        statusDados.remove();
+      })
+      .catch((erro) => {
+        console.warn("Não foi possível carregar o talento do Supabase; usando dados locais.", erro);
+        statusDados.textContent = "Exibindo dados locais.";
+      });
   </script>
 </body>
 </html>

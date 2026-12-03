@@ -2,7 +2,7 @@
 // Para cada modelo, basta salvar a foto em public/assets/imagens/ com o nome indicado no campo "imagem".
 // Enquanto o arquivo não existir, o site mostra o placeholder automaticamente.
 
-const AGENCIAS_OMNES_VIAE = [
+let AGENCIAS_OMNES_VIAE = [
   {
     id: "ag-01",
     nome: "Atelier Via Milano",
@@ -37,7 +37,7 @@ const AGENCIAS_OMNES_VIAE = [
   }
 ];
 
-const MODELOS_OMNES_VIAE = [
+let MODELOS_OMNES_VIAE = [
   // Agência 01: Atelier Via Milano (3 modelos)
   {
     id: "mod-01",
@@ -192,7 +192,7 @@ const MODELOS_OMNES_VIAE = [
 ];
 
 function obterAgenciaPorId(agenciaId) {
-  return AGENCIAS_OMNES_VIAE.find((ag) => ag.id === agenciaId) || null;
+  return AGENCIAS_OMNES_VIAE.find((ag) => String(ag.id) === String(agenciaId)) || null;
 }
 
 // Monta o quadro de placeholder de um modelo
@@ -207,7 +207,7 @@ function criarPlaceholderModelo(modelo, classeExtra = "") {
 
 // Se a foto não existir na pasta, troca a imagem quebrada pelo placeholder
 function trocarPorPlaceholder(elementoImg, modeloId, classeExtra) {
-  const modelo = MODELOS_OMNES_VIAE.find((m) => m.id === modeloId);
+  const modelo = MODELOS_OMNES_VIAE.find((m) => String(m.id) === String(modeloId));
   if (modelo) {
     elementoImg.outerHTML = criarPlaceholderModelo(modelo, classeExtra);
   }

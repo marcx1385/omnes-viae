@@ -49,26 +49,33 @@
     // Lê o endereço da página. Se vier "catalogo.html?agencia=ag-02",
     // a agência já começa selecionada (é o que o botão "Ver modelos" das agências faz)
     const parametros = new URLSearchParams(window.location.search);
-    let agenciaAtiva = parametros.get("agencia");
-    if (!obterAgenciaPorId(agenciaAtiva)) {
-      agenciaAtiva = "todas";
-    }
+    const agenciaSolicitada = parametros.get("agencia");
+    let agenciaAtiva =
+      obterAgenciaPorId(agenciaSolicitada) ? agenciaSolicitada : "todas";
     let especialidadeAtiva = "todas";
-
-    // Monta a lista de especialidades sem repetir, a partir dos modelos
-    const todasEspecialidades = [
-      ...new Set(MODELOS_OMNES_VIAE.flatMap((modelo) => modelo.especialidades))
-    ].sort();
 
     const areaAgencia = document.getElementById("filtros-agencia");
     const areaEspecialidade = document.getElementById("filtros-especialidade");
     const grade = document.getElementById("grade-modelos");
+    const statusDados = document.createElement("p");
+    statusDados.className = "sem-resultados";
+    statusDados.setAttribute("role", "status");
+    statusDados.style.cssText =
+      "grid-column:auto;padding:8px 0;margin:12px 0 0;font-size:12px;letter-spacing:.05em;color:#9a9a9a";
+    grade.before(statusDados);
+
+    function obterEspecialidades() {
+      return [
+        ...new Set(MODELOS_OMNES_VIAE.flatMap((modelo) => modelo.especialidades))
+      ].sort();
+    }
 
     function botaoFiltro(texto, valor, ativo) {
       return `<button class="filtro ${ativo ? "ativo" : ""}" data-valor="${valor}">${texto}</button>`;
     }
 
     function desenharFiltros() {
+      const todasEspecialidades = obterEspecialidades();
       areaAgencia.innerHTML =
         botaoFiltro("Todas", "todas", agenciaAtiva === "todas") +
         AGENCIAS_OMNES_VIAE.map((ag) =>
@@ -85,7 +92,8 @@
     function desenharModelos() {
       // Mantém só os modelos que passam nos dois filtros
       const filtrados = MODELOS_OMNES_VIAE.filter((modelo) => {
-        const passaAgencia = agenciaAtiva === "todas" || modelo.agenciaId === agenciaAtiva;
+        const passaAgencia =
+          agenciaAtiva === "todas" || String(modelo.agenciaId) === String(agenciaAtiva);
         const passaEspecialidade =
           especialidadeAtiva === "todas" || modelo.especialidades.includes(especialidadeAtiva);
         return passaAgencia && passaEspecialidade;
@@ -99,7 +107,7 @@
       grade.innerHTML = filtrados.map((modelo, indice) => {
         const agencia = obterAgenciaPorId(modelo.agenciaId);
         return `
-          <a class="cartao-modelo" href="modelo.html?id=${modelo.id}">
+          <a class="cartao-modelo" href="modelo.html?id=${encodeURIComponent(modelo.id)}">
             <p class="numero-modelo">[ ${String(indice + 1).padStart(2, "0")} ]</p>
             <div class="midia-modelo">${renderizarMidiaModelo(modelo)}</div>
             <div class="info-modelo">
@@ -117,6 +125,7 @@
       const botao = evento.target.closest("button");
       if (!botao) return;
       agenciaAtiva = botao.dataset.valor;
+      filtroInteragido = true;
       desenharFiltros();
       desenharModelos();
     });
@@ -125,12 +134,35 @@
       const botao = evento.target.closest("button");
       if (!botao) return;
       especialidadeAtiva = botao.dataset.valor;
+      filtroInteragido = true;
       desenharFiltros();
       desenharModelos();
     });
 
+    let filtroInteragido = false;
     desenharFiltros();
     desenharModelos();
+    statusDados.textContent = "Carregando catálogo...";
+
+    window.carregarDadosSupabase()
+      .then((dados) => {
+        AGENCIAS_OMNES_VIAE = dados.agencias;
+        MODELOS_OMNES_VIAE = dados.modelos;
+        if (!filtroInteragido && agenciaSolicitada) {
+          agenciaAtiva = obterAgenciaPorId(agenciaSolicitada)
+            ? agenciaSolicitada
+            : "todas";
+        } else if (agenciaAtiva !== "todas" && !obterAgenciaPorId(agenciaAtiva)) {
+          agenciaAtiva = "todas";
+        }
+        desenharFiltros();
+        desenharModelos();
+        statusDados.remove();
+      })
+      .catch((erro) => {
+        console.warn("Não foi possível carregar o catálogo do Supabase; usando dados locais.", erro);
+        statusDados.textContent = "Não foi possível atualizar. Exibindo dados locais.";
+      });
   </script>
 </body>
 </html>
