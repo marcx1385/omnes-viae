@@ -3,9 +3,9 @@
 .cabecalho-pagina {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
-  padding: 28px 36px;
+  padding: 44px 52px;
   border-bottom: 1px solid var(--borda-fina);
 }
 
@@ -13,10 +13,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.05em;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 300;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -152,13 +152,14 @@
 @media (max-width: 768px) {
   .cabecalho-pagina {
     flex-direction: column;
-    align-items: flex-start;
-    padding: 18px;
+    align-items: center;
+    padding: 32px 18px 18px;
   }
 
   .menu-pagina {
     gap: 12px;
     font-size: 0.7rem;
+    justify-content: center;
   }
 
   .conteudo-pagina {
@@ -692,4 +693,81 @@
     grid-template-columns: 1fr;
     gap: 36px;
   }
+}
+
+/* ===== Sobre nós ===== */
+
+.pagina-sobre {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.pagina-sobre .titulo-pagina {
+  font-family: inherit;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: 0.02em;
+}
+
+.pagina-sobre .subtitulo-pagina {
+  max-width: none;
+  margin-top: 10px;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  text-transform: none;
+}
+
+.secao-sobre {
+  max-width: 760px;
+  margin-top: 48px;
+}
+
+.texto-sobre {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 68ch;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+  line-height: 1.9;
+}
+
+.citacao-sobre {
+  max-width: 760px;
+  margin: 48px 0 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--borda-fina);
+  border-bottom: 1px solid var(--borda-fina);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+.contato-sobre {
+  margin-top: 24px;
+}
+
+.contato-sobre a {
+  color: var(--branco-editorial);
+  text-decoration: none;
+  border-bottom: 1px solid var(--borda-fina);
+}
+
+.link-special-thanks {
+  display: inline-block;
+  margin-top: 36px;
+  color: var(--texto-suave);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(245, 243, 239, 0.35);
+  padding-bottom: 3px;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.link-special-thanks:hover {
+  color: var(--branco-editorial);
+  border-bottom-color: var(--branco-editorial);
 }
