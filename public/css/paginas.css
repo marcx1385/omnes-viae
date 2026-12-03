@@ -46,8 +46,7 @@
   font-family: 'JetBrains Mono', monospace;
 }
 
-.titulo-pagina,
-.titulo-special-thanks {
+.titulo-pagina {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
   font-size: clamp(2.4rem, 5vw, 4.4rem);
@@ -771,6 +770,11 @@
 .pagina-special-thanks .titulo-special-thanks {
   margin: 0;
   color: var(--branco-editorial);
+  font-family: 'Ballet', cursive;
+  font-size: clamp(2.6rem, 8vw, 5.2rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1;
   text-align: right;
   white-space: nowrap;
 }
@@ -874,6 +878,10 @@
 }
 
 @media (max-width: 768px) {
+  .pagina-special-thanks .titulo-special-thanks {
+    font-size: clamp(2.4rem, 10vw, 4rem);
+  }
+
   .special-thanks-list {
     gap: 104px;
     margin-top: 64px;
